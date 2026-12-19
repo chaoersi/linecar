@@ -39,7 +39,9 @@ add_subdirectory(cmake/stm32cubemx)
 
 option(LINE_SENSOR_TEST "Poll the V2.2 line sensors over software I2C" ON)
 if(LINE_SENSOR_TEST)
-    target_sources(${CMAKE_PROJECT_NAME} PRIVATE UserApp/line_sensor.c)
+    # [新增] 动作层使用 lf[]，与巡线驱动一起编译
+    target_sources(${CMAKE_PROJECT_NAME} PRIVATE UserApp/line_sensor.c UserApp/motion.c
+        UserApp/car_can.c UserApp/x42.c)
     target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE UserApp)
     target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE LINE_SENSOR_TEST=1)
 endif()
