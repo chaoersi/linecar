@@ -3,7 +3,17 @@
 
 #include <stdint.h>
 
-// 接口草案，尚未接入电机。距离 mm，角度 °，时间 ms。
+// [新增] 动作层。距离 mm，角度 °，时间 ms。未绑定驱动时禁止运动。
+typedef struct { int32_t fl, fr, rl, rr; } Wheels;
+typedef struct {
+    uint32_t (*tick)(void);
+    int (*move)(Wheels counts); // 相对位置，接受返回1，失败返回0
+    int (*speed)(Wheels rpm);   // 接受返回1，失败返回0
+    int (*feedback)(void);      // -1失联/故障，0运行，1本次位置动作四轮到位
+    int (*stop)(void);          // 成功返回1
+    float counts_per_mm, turn_radius_mm, strafe_factor;
+} MotionPort;
+int Motion_Bind(const MotionPort *port);
 // 启动函数只提交一次，忙时拒绝新动作。主循环定期调用 Motion_Update。
 typedef enum { MOTION_IDLE, MOTION_RUNNING, MOTION_DONE,
                MOTION_TIMEOUT, MOTION_FAULT, MOTION_REJECTED } MotionState;
